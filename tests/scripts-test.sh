@@ -171,6 +171,10 @@ mkreport "$S" S1
 expect "valid report passes (no args)" 0 "OK: 1" -- "$T/check-triage.sh"
 expect "valid report passes (scan dir)" 0 "OK: 1" -- "$T/check-triage.sh" "$S"
 expect "valid report passes (report path)" 0 "OK: 1" -- "$T/check-triage.sh" "$S/triage/S1.triage.md"
+awk '{ printf "%s\r\n", $0 }' "$S/triage/S1.triage.md" >"$WORK/crlf.md"; cp "$S/triage/S1.triage.md" "$WORK/lf.md"
+cp "$WORK/crlf.md" "$S/triage/S1.triage.md"
+expect "CRLF report passes (a Windows checkout)" 0 "OK: 1" -- "$T/check-triage.sh" "$S"
+cp "$WORK/lf.md" "$S/triage/S1.triage.md"
 expect "bare name from inside triage/" 0 "OK: 1" -- bash -c "cd '$S/triage' && '$T/check-triage.sh' S1.triage.md"
 mkdir -p sub
 expect "relative path from a subdirectory" 0 "OK: 1" -- bash -c "cd sub && '$T/check-triage.sh' '../$S/triage/S1.triage.md'"

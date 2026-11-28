@@ -72,7 +72,8 @@ for file in "${files[@]}"; do
         else unq end;
 
     def parse:
-      split("\n") as $l
+      # CRLF (a Windows checkout) parses like LF, as evidence files do.
+      (split("\n") | map(sub("\\r$"; ""))) as $l
       | if $l[0] != "---" then error("no YAML frontmatter") else . end
       | (first(range(1; $l | length) as $i | select($l[$i] == "---") | $i)
          // error("frontmatter is not closed")) as $end
